@@ -17,8 +17,12 @@
     global.createLegacy667IconLayer = function (L, settings) {
         var data = settings.data || global.Legacy667MapIcons;
         var minZoom = settings.minZoom == null ? DEFAULT_MIN_ZOOM : settings.minZoom;
-        // Icons keep their real sprite size at every zoom, like the OSRS map.
-        var scaleFor = settings.scaleFor || function () { return 1; };
+        // Icon size per zoom, as on the OSRS wiki map: real sprite size at
+        // 100% and 200% (zoom 8-9), then 2x at 400% and 4x at 800%, drawn
+        // with whole-pixel scaling so they stay sharp.
+        var scaleFor = settings.scaleFor || function (zoom) {
+            return zoom <= 9 ? 1 : Math.pow(2, Math.round(zoom) - 9);
+        };
         var iconCache = {};
         var byPlane = [[], [], [], []];
 

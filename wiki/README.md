@@ -5,12 +5,18 @@ The old final-667 export had map.icons=false. The corrected export is
 D:/void-634/images/final-667-with-icons. Icons are baked into the PNG tiles.
 There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge native tiles.
 
+## v6 changes (December 2026)
+
+- Map icons grow like the OSRS wiki map: real size at 100% and 200%,
+  2x at 400%, 4x at 800% (sharp, whole-pixel scaling).
+- Common.js loads from the `map-wiki-667-v6` tag.
+
 ## v5 changes (December 2026)
 
 - Map colours match the OSRS wiki map: tiles re-coloured by
   scripts/adjust_tile_colours.py, tiles drawn without Leaflet's plus-lighter
   blending on a black background, and pins use the OSRS pin colours.
-- Common.js loads from the `map-wiki-667-v5` tag.
+- Common.js loads from the `map-wiki-667-v6` tag.
 
 ## v4 changes (December 2026)
 
@@ -23,7 +29,7 @@ There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge nat
   their real sprite size at every zoom.
 - The "Loading map…" and "taking longer than usual / Retry" messages were removed
   from wiki maps; failed tiles are still retried automatically.
-- Common.js now loads from the `map-wiki-667-v5` tag.
+- Common.js now loads from the `map-wiki-667-v6` tag.
 
 ## v3 changes (December 2026)
 
@@ -34,8 +40,8 @@ There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge nat
 - Wiki maps stay centred on their pins when opened full screen or closed again
   (the old resize kept the top-left corner, which pushed pins off to the side).
   Pins and dots now sit on the centre of their game tile.
-- Common.js now loads from the `map-wiki-667-v5` tag. That tag must exist on
-  GitHub (push, then `git tag map-wiki-667-v5 && git push origin map-wiki-667-v5`)
+- Common.js now loads from the `map-wiki-667-v6` tag. That tag must exist on
+  GitHub (push, then `git tag map-wiki-667-v6 && git push origin map-wiki-667-v6`)
   before Common.js is replaced on the wiki, or maps will not load.
 - `Common-templates-2011.css`: 2011 styling for Template:Tabber (TabberNeue),
   Template:Synced switch (also stops every version flashing before the gadget runs),
