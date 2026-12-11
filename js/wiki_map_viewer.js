@@ -8,7 +8,7 @@ const params = new URLSearchParams(window.location.search);
 const embed = params.get('embed') === '1';
 if (embed) document.body.classList.add('embed');
 const zoomMin = 4;
-const zoomMax = 11;
+const zoomMax = 9;
 const tileSize = 256;
 const numTiles = 256;
 const bounds = [
@@ -64,7 +64,7 @@ const tiles = window.createLegacy667TileLayer(L, {
     getPlane: () => plane,
     baseUrls: [new URL('tiles/legacy667/', window.location.href).href,
         'https://mrslayergod.github.io/worldmap/tiles/legacy667/',
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/tiles/legacy667/'],
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/tiles/legacy667/'],
     options: { bounds }
 }).addTo(map);
 

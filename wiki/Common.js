@@ -12,19 +12,21 @@
     // LegacyScape 667 World Atlas is now published at /worldmap/.
     // Embed maps directly with Leaflet: no iframe, frame-src CSP or postMessage.
     var ATLAS_BASE = 'https://mrslayergod.github.io/worldmap/';
-    window.LegacyScapeWikiMapVersion = 'v10-667-map-icons';
+    window.LegacyScapeWikiMapVersion = 'v11-667-osrs-zoom';
     // The wiki CSP allows both jsDelivr edges for scripts but only the
     // cdn.jsdelivr.net edge for images, so tiles stay on that one host and
     // retry there. GitHub Pages is blocked by the CSP and is not used.
     var SUPPORT_BASES = [
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/js/',
-        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/js/'
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/js/',
+        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/js/'
     ];
     var TILE_BASES = [
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/tiles/legacy667/'
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/tiles/legacy667/'
     ];
     // Facility icon sprites, drawn as crisp markers over the icon-free tiles.
-    var ICON_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/resources/map-icons/';
+    var ICON_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/resources/map-icons/';
+    // Like the OSRS map: zoom in to at most 2x the native tiles.
+    var MAX_ZOOM = 9;
     var supportLoading = false;
     var toggleCount = 0;
     var initializedLeaflet = false;
@@ -411,7 +413,7 @@
             frame.setAttribute('data-ls-map-ready', '1');
             return;
         }
-        var zoom = num(frame.getAttribute('data-ls-map-zoom'), 8, 4, 11);
+        var zoom = Math.min(MAX_ZOOM, num(frame.getAttribute('data-ls-map-zoom'), 8, 4, 20));
         var json = frame.getAttribute('data-ls-map-json') || '';
         var collection = {type: 'FeatureCollection', features: []};
         try {
@@ -433,7 +435,7 @@
             setupLegacyCRS();
             var bounds = [[-16384, -32768], [65536, 65536]];
             var map = L.map(target, {crs: L.CRS.LegacyScapeWiki,
-                minZoom: 4, maxZoom: 11, maxBounds: bounds,
+                minZoom: 4, maxZoom: MAX_ZOOM, maxBounds: bounds,
                 zoomControl: true, zoomSnap: 1, attributionControl: false, preferCanvas: true});
             var tileLayer = window.createLegacy667TileLayer(L, {
                 getPlane: function () { return floor; },
@@ -446,31 +448,6 @@
                 if (layer) {layer.addTo(map); count++;}
             });
             map.setView(gameCoords(x + 0.5, y + 0.5), zoom, {animate: false});
-            var status = document.createElement('div');
-            status.className = 'ls-map-load-label';
-            status.textContent = 'Loading LegacyScape map…';
-            target.parentNode.appendChild(status);
-            var errors = 0;
-            function showRetry(message) {
-                status.hidden = false;
-                status.textContent = message + ' ';
-                var retry = document.createElement('button');
-                retry.type = 'button';
-                retry.textContent = 'Retry';
-                retry.addEventListener('click', function () {
-                    retry.disabled = true;
-                    errors = 0;
-                    status.textContent = 'Loading map…';
-                    tileLayer.redraw();
-                });
-                status.appendChild(retry);
-            }
-            tileLayer.on('loading', function () { errors = 0; status.hidden = false; status.textContent = 'Loading map…'; });
-            tileLayer.on('tileerror', function () {errors++;});
-            tileLayer.on('load', function () {
-                status.hidden = !errors;
-                if (errors) showRetry('Some map tiles could not load.');
-            });
             tileLayer.addTo(map);
             addMapIcons(map, floor);
             var fullscreenControl = L.control({position: 'topright'});
@@ -508,10 +485,6 @@
                 });
                 observer.observe(target);
             }
-            window.setTimeout(function () {
-                if (status.hidden || status.querySelector('button')) return;
-                showRetry('Map tiles are taking longer than usual. Retry, or open the full map below.');
-            }, 12000);
             mapInstances.set(frame, map);
             if (frame.getAttribute('data-ls-map-fs-pending') === '1') {
                 frame.removeAttribute('data-ls-map-fs-pending');
@@ -544,7 +517,7 @@
         var x = num(el.getAttribute('data-x'), 3222, 0, 20000);
         var y = num(el.getAttribute('data-y'), 3218, 0, 20000);
         var plane = num(el.getAttribute('data-plane'), 0, 0, 3);
-        var zoom = num(el.getAttribute('data-zoom'), 8, 4, 11);
+        var zoom = Math.min(MAX_ZOOM, num(el.getAttribute('data-zoom'), 8, 4, 20));
         var showMarker = el.getAttribute('data-marker') !== 'no';
         try {
             el.setAttribute('data-loaded', '1');
@@ -553,7 +526,7 @@
                 crs: L.CRS.LegacyScapeWiki,
                 maxBounds: bounds,
                 minZoom: 4,
-                maxZoom: 11,
+                maxZoom: MAX_ZOOM,
                 zoomControl: true,
                 zoomSnap: 1
             });

@@ -1,6 +1,6 @@
 'use strict';
 
-export const RS_TILE_WIDTH_PX = 32, RS_TILE_HEIGHT_PX = 32; // Width and height in px of an rs tile at max zoom level
+export const RS_TILE_WIDTH_PX = 32, RS_TILE_HEIGHT_PX = 32; // Width and height in px of an rs tile at zoom 11 (fixed reference zoom)
 
 export class Position {
 
@@ -26,7 +26,8 @@ export class Position {
     static toLatLng(map, x, y) {
         x = x * RS_TILE_WIDTH_PX
         y = -(y - 64) * RS_TILE_HEIGHT_PX
-        return map.unproject(L.point(x, y), map.getMaxZoom());
+        // Fixed reference zoom: positions must not depend on how far the map may zoom.
+        return map.unproject(L.point(x, y), 11);
     }
 
     getDistance(position) {

@@ -24,7 +24,8 @@ $(document).ready(function () {
     const startX = 50;
     const startY = 50;
     const minZoom = 4;
-    const maxZoom = 11;
+    // Like the OSRS map: at most 2x the native zoom-8 tiles (8 px per game tile).
+    const maxZoom = 9;
     const maxWikiMarkers = 200;
     const wikiPinIcon = L.divIcon({
         className: 'ls-map-pin-icon',
@@ -83,7 +84,7 @@ $(document).ready(function () {
             getPlane: () => map.plane,
             baseUrls: [new URL('tiles/legacy667/', window.location.href).href,
                 'https://mrslayergod.github.io/worldmap/tiles/legacy667/',
-                'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/tiles/legacy667/'],
+                'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/tiles/legacy667/'],
             options: { bounds }
         });
         atlasLoader.watch(map.tile_layer);
