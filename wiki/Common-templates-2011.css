@@ -1,0 +1,84 @@
+/*
+ * 2011 RuneScape styling for Template:Tabber, Template:Synced switch,
+ * Template:Mapkey and Template:Tile markers box/button.
+ * Append to MediaWiki:Common.css after the "unified 2011 RuneScape theme" block;
+ * it reuses that block's --ls-* colours, so light and dark modes both work.
+ * Switch infobox buttons are already styled by the existing theme.
+ */
+
+/* ---- Template:Tabber (TabberNeue): 2011 "stone tab" strip ---- */
+.mw-parser-output .tabber {
+    margin: .6em 0 1em;
+    border: 1px solid var(--ls-border);
+    border-radius: 2px;
+    background: var(--ls-surface);
+}
+.mw-parser-output .tabber__header {
+    background: linear-gradient(var(--ls-surface-3), var(--ls-surface-2));
+    border-bottom: 1px solid var(--ls-border);
+    box-shadow: none;
+}
+.mw-parser-output .tabber__tabs { gap: 2px; padding: 4px 4px 0; }
+.mw-parser-output .tabber__tab {
+    padding: .35em .9em;
+    margin: 0;
+    background: var(--ls-surface-2);
+    border: 1px solid var(--ls-border);
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    color: var(--ls-muted);
+    font-weight: 700;
+    font-size: .85rem;
+}
+.mw-parser-output .tabber__tab:hover { background: var(--ls-surface-4); color: var(--ls-text); }
+.mw-parser-output .tabber__tab[aria-selected="true"] {
+    background: var(--ls-selected);
+    border-color: var(--ls-selected);
+    color: var(--ls-on-selected);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.mw-parser-output .tabber__indicator { display: none; }
+.mw-parser-output .tabber__section { padding: .5em .7em; }
+
+/* ---- Template:Synced switch ---- */
+/* Hide every version except the shown one before the switch gadget runs. */
+.rsw-synced-switch .rsw-synced-switch-item:not(.showing) { display: none; }
+.rsw-synced-switch .rsw-synced-switch-item.showing { display: block; }
+
+/* ---- Template:Mapkey: legend under a map ---- */
+.mw-parser-output .ls-mapkey {
+    display: inline-block;
+    margin: .3em 0;
+    padding: .3em .6em;
+    background: var(--ls-surface-2);
+    border: 1px solid var(--ls-border);
+    border-radius: 2px;
+    color: var(--ls-text);
+    font-size: .85rem;
+}
+.mw-parser-output .ls-mapkey img { image-rendering: pixelated; vertical-align: middle; }
+
+/* ---- Template:Tile markers box / button ---- */
+.mw-parser-output .tilemarker-box {
+    background: var(--ls-surface);
+    border: 1px solid var(--ls-border);
+}
+.mw-parser-output .tilemarker-box th {
+    background: linear-gradient(var(--ls-surface-3), var(--ls-surface-2));
+    color: var(--ls-heading);
+    font-family: Georgia, 'Times New Roman', serif;
+}
+.mw-parser-output .ls-tilemarkers { display: inline-block; }
+.mw-parser-output .ls-tilemarkers .button,
+.mw-parser-output .ls-tilemarkers button {
+    padding: .28em .68em;
+    background: var(--ls-selected);
+    border: 1px solid var(--ls-selected);
+    border-radius: 2px;
+    color: var(--ls-on-selected);
+    font-weight: 700;
+    font-size: .8rem;
+    cursor: pointer;
+}
+.mw-parser-output .ls-tilemarkers .button:hover,
+.mw-parser-output .ls-tilemarkers button:hover { filter: brightness(1.12); }

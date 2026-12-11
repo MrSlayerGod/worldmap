@@ -12,17 +12,19 @@
     // LegacyScape 667 World Atlas is now published at /worldmap/.
     // Embed maps directly with Leaflet: no iframe, frame-src CSP or postMessage.
     var ATLAS_BASE = 'https://mrslayergod.github.io/worldmap/';
-    window.LegacyScapeWikiMapVersion = 'v9-667-csp-hosts';
+    window.LegacyScapeWikiMapVersion = 'v10-667-map-icons';
     // The wiki CSP allows both jsDelivr edges for scripts but only the
     // cdn.jsdelivr.net edge for images, so tiles stay on that one host and
     // retry there. GitHub Pages is blocked by the CSP and is not used.
     var SUPPORT_BASES = [
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/js/',
-        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/js/'
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/js/',
+        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/js/'
     ];
     var TILE_BASES = [
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/tiles/legacy667/'
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/tiles/legacy667/'
     ];
+    // Facility icon sprites, drawn as crisp markers over the icon-free tiles.
+    var ICON_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/resources/map-icons/';
     var supportLoading = false;
     var toggleCount = 0;
     var initializedLeaflet = false;
@@ -147,11 +149,27 @@
     function gameCoords(x, y) {
         return L.latLng((y - 64) * 4, x * 4);
     }
-    function featurePoint(xy) {
+    function featurePoint(xy, centre) {
         if (!Array.isArray(xy) || xy.length < 2) return null;
         var x = Number(xy[0]), y = Number(xy[1]);
         if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-        return gameCoords(x, y);
+        // Pins and dots mark a game tile, so sit on its centre (as on the OSRS wiki).
+        return centre ? gameCoords(x + 0.5, y + 0.5) : gameCoords(x, y);
+    }
+    // After the map box changes size (full screen, collapsible sections), keep the
+    // same spot in the middle. invalidateSize with pan:false pins the top-left corner
+    // instead, which pushed the location pins off to the side of a full-screen map.
+    function resizeKeepCentre(map) {
+        var centre = map.getCenter();
+        map.invalidateSize({animate: false, pan: false});
+        map.setView(centre, map.getZoom(), {animate: false});
+    }
+    function addMapIcons(map, plane) {
+        if (!window.createLegacy667IconLayer || !window.Legacy667MapIcons) return;
+        window.createLegacy667IconLayer(L, {
+            getPlane: function () { return plane; },
+            spriteBase: ICON_BASE
+        }).addTo(map);
     }
     function featureLine(points) {
         return (Array.isArray(points) ? points : []).map(featurePoint).filter(Boolean);
@@ -215,7 +233,7 @@
         var layer = null, anchor = null;
         if (type === 'Point') {
             anchor = geom.coordinates;
-            var point = featurePoint(anchor);
+            var point = featurePoint(anchor, props.shape !== 'Circle' && props.shape !== 'Text');
             if (!point) return null;
             if (props.shape === 'Circle') {
                 // Simple CRS circles are expressed in game tiles, not earth metres.
@@ -294,8 +312,8 @@
                 button.title = 'Full screen map';
                 button.setAttribute('aria-label', 'Open map full screen');
             }
-            window.setTimeout(function () { map.invalidateSize({animate: false, pan: false}); }, 0);
-            window.setTimeout(function () { map.invalidateSize({animate: false, pan: false}); }, 160);
+            window.setTimeout(function () { resizeKeepCentre(map); }, 0);
+            window.setTimeout(function () { resizeKeepCentre(map); }, 160);
         }
         if (fullscreenReturnFocus && fullscreenReturnFocus.focus) {
             try { fullscreenReturnFocus.focus(); } catch (err) {}
@@ -366,12 +384,14 @@
         }
         close.focus();
         function resize() {
-            map.invalidateSize({animate: false, pan: false});
+            resizeKeepCentre(map);
         }
         window.requestAnimationFrame(function () {
             resize();
             window.requestAnimationFrame(resize);
         });
+        // Animation frames are paused in background tabs; a timer still runs.
+        window.setTimeout(resize, 50);
     }
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape' || !fullscreenFrame) return;
@@ -452,6 +472,7 @@
                 if (errors) showRetry('Some map tiles could not load.');
             });
             tileLayer.addTo(map);
+            addMapIcons(map, floor);
             var fullscreenControl = L.control({position: 'topright'});
             fullscreenControl.onAdd = function () {
                 var bar = L.DomUtil.create('div', 'leaflet-bar ls-map-fs-control');
@@ -482,7 +503,7 @@
                 var observer = new ResizeObserver(function () {
                     window.clearTimeout(resizeTimer);
                     resizeTimer = window.setTimeout(function () {
-                        map.invalidateSize({animate: false, pan: false});
+                        resizeKeepCentre(map);
                     }, 140);
                 });
                 observer.observe(target);
@@ -541,6 +562,7 @@
                 baseUrls: TILE_BASES,
                 options: { bounds: bounds }
             }).addTo(leaflet);
+            addMapIcons(leaflet, plane);
             leaflet.setView(oldCoords(x, y, true), zoom, { animate: false });
             if (showMarker) {
                 var raw = el.getAttribute('data-coords') || (x + ',' + y);
@@ -559,7 +581,7 @@
                 var observer = new ResizeObserver(function () {
                     window.clearTimeout(resizeTimer);
                     resizeTimer = window.setTimeout(function () {
-                        leaflet.invalidateSize({animate: false, pan: false});
+                        resizeKeepCentre(leaflet);
                     }, 140);
                 });
                 observer.observe(el);
@@ -591,9 +613,14 @@
             loadSupport('legacy_tile_manifest.js', function (manifestOk) {
                 if (!manifestOk) { supportLoading = false; showSupportError(); return; }
                 loadSupport('legacy_tile_layer.js', function (layerOk) {
-                    supportLoading = false;
-                    if (!layerOk) { showSupportError(); return; }
-                    drainLegacyMaps();
+                    if (!layerOk) { supportLoading = false; showSupportError(); return; }
+                    // Icons are optional: if they fail the maps still show terrain and pins.
+                    loadSupport('legacy_map_icons.js', function () {
+                        loadSupport('legacy_icon_layer.js', function () {
+                            supportLoading = false;
+                            drainLegacyMaps();
+                        });
+                    });
                 });
             });
             return;

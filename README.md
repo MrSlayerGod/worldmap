@@ -72,3 +72,14 @@ The wiki has the Bucket extension installed, so `Module:Map` supports
 `bucket=yes` storage and `fromBucket=` rendering from `Bucket:Map`. Kartographer
 is not required. `Template:Map polygon`, `Template:Mapkey`, and the tile-marker
 preview templates are part of the same package.
+
+## v6: Sharp map icons and 2011 look (December 2026)
+
+- Tiles are now terrain-only (`map.icons=false` export). The 2,070 facility icons
+  from the 667 cache are drawn as separate markers (`js/legacy_icon_layer.js`),
+  like the OSRS wiki map: real 2011 sprite size, doubled at zoom 10+, hidden below
+  zoom 7, never blurred. Toggle them under Map layers → Map icons.
+- `css/rs2011-theme.css` reskins the atlas in 2011 RuneScape colours: stone-brown
+  panels, bronze borders, gold buttons and headings.
+- Marker links (`?markers=`) use the same teardrop pin as the wiki maps.
+- Wiki maps stay centred on their pins when going full screen. See `wiki/README.md`.

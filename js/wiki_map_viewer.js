@@ -64,7 +64,7 @@ const tiles = window.createLegacy667TileLayer(L, {
     getPlane: () => plane,
     baseUrls: [new URL('tiles/legacy667/', window.location.href).href,
         'https://mrslayergod.github.io/worldmap/tiles/legacy667/',
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/tiles/legacy667/'],
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v3/tiles/legacy667/'],
     options: { bounds }
 }).addTo(map);
 

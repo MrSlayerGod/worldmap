@@ -198,6 +198,13 @@ export function initModernUI(map, controls) {
     bindLayer('layer-place-labels', controls.labels, '#toggle-map-labels');
     bindLayer('layer-region-grid', controls.grid, '#toggle-region-grid');
     bindLayer('layer-region-labels', controls.regions, '#toggle-region-labels');
+    const iconsBox = el('layer-map-icons');
+    if (iconsBox && controls.mapIcons) {
+        iconsBox.addEventListener('change', () => {
+            if (iconsBox.checked) controls.mapIcons.addTo(map);
+            else map.removeLayer(controls.mapIcons);
+        });
+    }
 
     const toolActions = ['Copy drawn data', 'Export settings', 'Area selection', 'Polygon selection', 'Path drawing', 'Undo last point', 'Clear drawing'];
     // Move only the original collection toolbar into the modern developer panel.

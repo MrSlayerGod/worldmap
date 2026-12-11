@@ -84,3 +84,12 @@ html.ls-map-fs-open, html.ls-map-fs-open body { overflow: hidden !important; }
 .ls-map-fullscreen .leaflet-popup-content-wrapper { color: #2a2117; }
 .ls-map-fullscreen .ls-osrs-map-placeholder img { max-width: none !important; max-height: none !important; }
 .ls-map-fullscreen .ls-osrs-map-placeholder .leaflet-tile { image-rendering: pixelated; }
+
+/* Map facility icons (js/legacy_icon_layer.js): crisp pixels, fixed size at every zoom. */
+.ls667-map-icon { image-rendering: pixelated; image-rendering: crisp-edges; }
+.leaflet-tooltip.ls667-icon-tip {
+    background: #2a2116; color: #ffcb5c; border: 1px solid #7d6540; border-radius: 2px;
+    font: 11px Verdana, Tahoma, sans-serif; padding: 2px 6px; box-shadow: 0 2px 6px rgba(0,0,0,.6);
+}
+.leaflet-tooltip-top.ls667-icon-tip::before { border-top-color: #7d6540; }
+.ls-map-fullscreen .leaflet-tile { image-rendering: pixelated; }

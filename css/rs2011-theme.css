@@ -1,0 +1,112 @@
+/*
+ * LegacyScape 667 — 2011 RuneScape skin for the atlas.
+ * Loaded after main.css / atlas-enhancements.css; only recolours and re-fonts.
+ * Palette taken from the 2011 RuneScape website and in-game world map:
+ * dark stone-brown panels, bevelled bronze borders, gold headings.
+ */
+:root {
+  --bg: #1d170f;
+  --panel: rgba(43, 34, 23, .97);
+  --panel-soft: #33291c;
+  --surface: #3d3122;
+  --border: #5c4a30;
+  --border-strong: #7d6540;
+  --text: #f0e2c0;
+  --sub: #c8b48a;
+  --muted: #8f7b58;
+  --gold: #ffcb5c;
+  --gold-strong: #f4b740;
+  --green: #9fd46a;
+  --radius: 3px;
+  --rs-panel: linear-gradient(#3d3122, #2a2116);
+  --rs-inset: #1e170f;
+  --rs-bevel: inset 0 1px 0 rgba(255, 226, 160, .14), inset 0 -1px 0 rgba(0, 0, 0, .5);
+  font-family: Verdana, Tahoma, Arial, sans-serif;
+}
+body, #container, #map, .leaflet-container { background: #0f1a24; }
+.map-shade { background: radial-gradient(ellipse at center, transparent 60%, rgba(10, 7, 3, .45)); }
+
+h1, h2, .brand-text strong, .section-label, .overline, .panel-kicker, .tools-heading h2,
+.atlas-loading-screen h1, .atlas-loading-screen h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.brand-text strong { letter-spacing: .02em; color: #f0e2c0; text-shadow: 0 1px 0 #000; }
+.brand-text strong span, .section-label span, .overline { color: var(--gold); }
+
+/* Bars and panels: bevelled stone with bronze trim. */
+.app-header, .bottom-hud, .sidebar-footer {
+  background: linear-gradient(#4a3c29, #2c2318) !important;
+  border-color: #7d6540 !important;
+  box-shadow: 0 1px 0 #000, var(--rs-bevel);
+}
+.explorer-sidebar, .advanced-tools-panel, .slide-panel, .map-location-card,
+.search-results, #tooltip, .ui-autocomplete, .map-button-group, .floor-picker,
+.developer-trigger, .leaflet-popup-content-wrapper {
+  background: var(--rs-panel) !important;
+  border: 1px solid #7d6540 !important;
+  border-radius: var(--radius) !important;
+  box-shadow: 0 0 0 1px #000, var(--rs-bevel), 0 6px 18px rgba(0, 0, 0, .55) !important;
+  color: var(--text);
+}
+.leaflet-popup-tip { background: #2a2116; }
+
+/* Inputs and cards: dark recessed slots, like the 2011 site's search box. */
+.search-field, .goto-form label, #settings-panel .form-control, #code-output-pre,
+.layer-option-icon, .destination-icon, .search-field kbd, .icon-button, .location-dismiss {
+  background: var(--rs-inset) !important;
+  border: 1px solid #5c4a30 !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7);
+  color: var(--text);
+}
+.destination-card {
+  background: linear-gradient(#3a2e20, #2b2217) !important;
+  border: 1px solid #5c4a30 !important;
+  border-radius: 2px !important;
+}
+.destination-card:hover, .search-location:hover, .search-location:focus-visible,
+.map-action-btn:hover, .floor-button:hover, .developer-trigger:hover {
+  background: #54432c !important;
+}
+
+/* Gold buttons: the 2011 "Play Now" button. */
+.header-share, .goto-form button, .floor-button.is-active, .selected-symbol,
+.layer-option input:checked + .toggle-track, .ui-menu-item-wrapper.ui-state-active {
+  background: linear-gradient(#ffd977, #d99a22) !important;
+  color: #2b1d07 !important;
+  border: 1px solid #7a5310 !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+  text-shadow: none;
+}
+.header-share:hover, .goto-form button:hover { background: linear-gradient(#ffe59c, #e8aa30) !important; }
+.toggle-track { background: #1e170f !important; border: 1px solid #5c4a30; }
+.live-dot, .status-indicator, .tools-dot { background: #9fd46a; box-shadow: 0 0 0 3px rgba(159, 212, 106, .15); }
+.hud-separator, .footer-dot { background: #5c4a30; }
+.atlas-loading-progress-track, .atlas-tiles-bar { background: #1e170f; }
+.atlas-loading-progress, .atlas-tiles-bar span { background: linear-gradient(#ffd977, #d99a22); }
+.atlas-toast { background: #2f3a1c; border-color: #6b7d3a; }
+
+/* Map labels: yellow-on-black, as on the in-game 2011 world map. */
+.rs-place-label, .rs-map-label { color: #ffcb5c; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.rs-region-label { background: rgba(30, 23, 15, .75); color: #f0e2c0; }
+
+/* Facility icons from js/legacy_icon_layer.js: crisp pixels, no blur when scaled. */
+.ls667-map-icon { image-rendering: pixelated; image-rendering: crisp-edges; }
+.leaflet-tooltip.ls667-icon-tip {
+  background: #2a2116; color: #ffcb5c; border: 1px solid #7d6540; border-radius: 2px;
+  font: 11px Verdana, Tahoma, sans-serif; padding: 2px 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+}
+.leaflet-tooltip-top.ls667-icon-tip::before { border-top-color: #7d6540; }
+
+/* Loading screen: 2011 stone panel on a dark brown backdrop. */
+.atlas-loading-screen { background: radial-gradient(ellipse at center, #3a2d1c 0%, #1d160d 70%) !important; }
+.atlas-loading-panel {
+  background: linear-gradient(#3d3122, #2a2116) !important;
+  border: 2px solid #7d6540 !important; border-radius: 3px !important;
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 226, 160, .14), 0 20px 60px rgba(0, 0, 0, .7) !important;
+}
+.atlas-loading-compass { background: #1e170f !important; border-color: #7d6540 !important; border-radius: 50% !important; }
+.atlas-loading-message, .atlas-loading-details, .atlas-loading-bottom { color: #c8b48a !important; }
+.ls-map-pin-icon { background: transparent; border: 0; }
+.ls-map-pin-icon svg { display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }

@@ -1,9 +1,31 @@
-# Wiki installation — 667 integration v2
+# Wiki installation — 667 integration v3 (sharp map icons)
 
 The atlas and this package use the owner's 667 cache, rendered with facility icons enabled.
 The old final-667 export had map.icons=false. The corrected export is
 D:/void-634/images/final-667-with-icons. Icons are baked into the PNG tiles.
 There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge native tiles.
+
+## v3 changes (December 2026)
+
+- Map tiles no longer have icons painted in. Icons are separate markers
+  (`js/legacy_icon_layer.js` + `js/legacy_map_icons.js`, sprites in
+  `resources/map-icons/`), drawn at their real 2011 size, doubled at zoom 10+,
+  hidden below zoom 7. They no longer blur or balloon when you zoom in.
+- Wiki maps stay centred on their pins when opened full screen or closed again
+  (the old resize kept the top-left corner, which pushed pins off to the side).
+  Pins and dots now sit on the centre of their game tile.
+- Common.js now loads from the `map-wiki-667-v3` tag. That tag must exist on
+  GitHub (push, then `git tag map-wiki-667-v3 && git push origin map-wiki-667-v3`)
+  before Common.js is replaced on the wiki, or maps will not load.
+- `Common-templates-2011.css`: 2011 styling for Template:Tabber (TabberNeue),
+  Template:Synced switch (also stops every version flashing before the gadget runs),
+  Template:Mapkey and Template:Tile markers box/button. Switch infobox buttons were
+  already styled by the wiki's 2011 theme. Append it to MediaWiki:Common.css.
+
+To update an existing v2 install: replace MediaWiki:Common.js with Common.js,
+then append the new icon rules at the end of Common-map.css and all of
+Common-templates-2011.css to MediaWiki:Common.css. Lua modules and templates are
+unchanged from v2.
 
 ## Install in this order
 
@@ -14,7 +36,7 @@ There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge nat
 5. Replace Module:LocLine with Module_LocLine.lua.
 6. Replace Module:Infobox Scenery with Module_Infobox_Scenery.lua.
 7. Replace MediaWiki:Common.js with Common.js. It preserves the existing quest checklist, charge switcher, WikiSync loader, equipment buttons and 2011 theme toggle, and adds proper version switching.
-8. Append Common-map.css to MediaWiki:Common.css. Do not replace the full stylesheet.
+8. Append Common-map.css and Common-templates-2011.css to MediaWiki:Common.css. Do not replace the full stylesheet.
 9. Replace Pottery wheel with Pottery_wheel.wikitext, then hard refresh and purge its cache if needed.
 10. Optional map extras: Module_Map_polygon.lua + Template_Map_polygon.wikitext, Module_Mapkey.lua + Template_Mapkey.wikitext, and Module_Tile_markers_button.lua + Template_Tile_markers_box.wikitext / Template_Tile_markers_button.wikitext.
 

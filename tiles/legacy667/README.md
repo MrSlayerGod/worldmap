@@ -1,14 +1,18 @@
-# RSPS 667 tile export with facility icons
+# RSPS 667 tile export (terrain only, icons drawn separately)
 
 Source: C:/Users/MrSlayerGod/OneDrive/Desktop/cache/
-Renderer output: D:/void-634/images/final-667-with-icons/
-Rendered with map.cache.revision=667 and map.icons=true on 20 October 2026.
+Renderer output: D:/void-634/images/final-667/ (map.cache.revision=667, map.icons=false).
 
-6,188 native 256x256 PNG tiles, planes 0-3, zoom levels 4-8.
-The 504 location labels come from the same cache. Facility icons are baked
-into these images from that cache's world-map metadata and object definitions.
-The old final-667 export disabled these icons and is superseded by this export.
+6,180 native 256x256 PNG tiles, planes 0-3, zoom levels 4-8. Consumers should set
+maxNativeZoom: 8 and may display zooms through 11 by nearest-neighbour enlargement
+(`image-rendering: pixelated`).
 
-Consumers should set maxNativeZoom: 8 and may display zooms through 11 by
-nearest-neighbour enlargement. The atlas manifest marks unexported tiles as
-transparent rather than failed downloads. Cache binaries and keys are excluded.
+Facility icons (banks, shops, altars...) are NOT baked into these tiles any more.
+They are drawn as fixed-size markers by js/legacy_icon_layer.js from
+js/legacy_map_icons.js and resources/map-icons/, so they stay sharp at every zoom
+instead of being stretched with the terrain. Regenerate the icon data with Void's
+MapIconExporter (`gradlew -I tools/map-icons.init.gradle :tools:exportMapIcons`)
+followed by `node scripts/build_map_icons.cjs`.
+
+The atlas manifest marks unexported tiles as transparent rather than failed
+downloads. Cache binaries and keys are excluded.
