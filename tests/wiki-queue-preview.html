@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>667 wiki map queue preview</title>
+<link rel="stylesheet" href="/css/external/leaflet.css"><link rel="stylesheet" href="/wiki/Common-map.css">
+<style>
+body{background:#252019;color:#e7d7b8;font:15px Arial;margin:20px;max-width:1100px}
+a{color:#c9aa70}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ls-osrs-map-placeholder{height:220px}
+.ls-map-load-label{font-size:12px}
+.ls-map-panel .leaflet-container{background:#101923}
+.ls-map-pin{display:block;width:17px;height:22px;background:var(--ls-pin);border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.ls-map-pin-icon{background:none}.ls-map-label-icon{background:none}
+button{font:inherit;color:inherit}
+</style>
+<main class="mw-parser-output">
+<h1>Map queue preview</h1>
+<p>Six non-lazy maps; they should render one at a time instead of bursting the CDN.</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>window.mw={hook:function(){return {add:function(){}};},loader:{load:function(){}}};</script>
+<script src="/js/external/leaflet.js"></script>
+<script src="/js/legacy_tile_manifest.js"></script>
+<script src="/js/legacy_tile_layer.js"></script>
+<script>
+var points=[[3222,3218],[3210,3424],[2964,3378],[2660,3305],[3093,3494],[2605,3093]];
+for(var i=0;i<points.length;i++){
+  var frame=document.createElement('div');
+  frame.className='ls-osrs-map-frame';
+  frame.setAttribute('data-ls-map-x',String(points[i][0]));
+  frame.setAttribute('data-ls-map-y',String(points[i][1]));
+  frame.setAttribute('data-ls-map-plane','0');
+  frame.setAttribute('data-ls-map-id','0');
+  frame.setAttribute('data-ls-map-zoom','8');
+  frame.setAttribute('data-ls-map-height','220');
+  frame.innerHTML='<div class="ls-osrs-map-placeholder">Loading map…</div>'+
+    '<div class="ls-osrs-map-footer"><a href="https://mrslayergod.github.io/worldmap/?centreX='+points[i][0]+'&centreY='+points[i][1]+'&zoom=8">Open full map</a></div>';
+  document.getElementById('grid').appendChild(frame);
+}
+</script>
+<script src="/wiki/Common.js"></script>
+</html>

@@ -34,22 +34,27 @@
                 }
                 const path = `${plane}/${coords.z}/${coords.x}/${y}.png`;
                 const urls = settings.baseUrls.map((base) => base + path);
+                // Try every host at least once, then one repeat, so a single
+                // slow or blocked CDN cannot leave the map blank.
+                const maxAttempts = Math.max(3, urls.length + 1);
                 const request = () => {
                     if (cancelled || finished) return;
                     const current = ++attempt;
                     const next = () => {
                         if (current !== attempt || cancelled || finished) return;
                         clearTimeout(timer);
-                        if (attempt < 3) request();
+                        if (attempt < maxAttempts) request();
                         else finish(new Error('Map tile could not be downloaded: ' + path));
                     };
                     tile.onload = () => {
                         if (current === attempt) finish(null);
                     };
                     tile.onerror = next;
+                    // Rotate hosts first; only add a cache-buster when a host
+                    // is reused, and never exceed one repeat per host.
                     let url = urls[(attempt - 1) % urls.length];
-                    if (attempt > urls.length) url += '?retry=' + attempt;
-                    timer = setTimeout(next, settings.timeout || 6000);
+                    if (attempt > urls.length) url += (url.indexOf('?') === -1 ? '?' : '&') + 'retry=' + attempt;
+                    timer = setTimeout(next, settings.timeout || 7000);
                     tile.src = url;
                 };
                 request();

@@ -12,19 +12,137 @@
     // LegacyScape 667 World Atlas is now published at /worldmap/.
     // Embed maps directly with Leaflet: no iframe, frame-src CSP or postMessage.
     var ATLAS_BASE = 'https://mrslayergod.github.io/worldmap/';
-    window.LegacyScapeWikiMapVersion = 'v5-667-lazy-retry';
-    var SUPPORT_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/js/';
+    window.LegacyScapeWikiMapVersion = 'v9-667-csp-hosts';
+    // The wiki CSP allows both jsDelivr edges for scripts but only the
+    // cdn.jsdelivr.net edge for images, so tiles stay on that one host and
+    // retry there. GitHub Pages is blocked by the CSP and is not used.
+    var SUPPORT_BASES = [
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/js/',
+        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/js/'
+    ];
+    var TILE_BASES = [
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/tiles/legacy667/'
+    ];
     var supportLoading = false;
     var toggleCount = 0;
     var initializedLeaflet = false;
     var leafletLoading = false;
+    var leafletCssRequested = false;
     var pendingLegacyMaps = [];
     var pendingModernMaps = [];
     var mapInstances = new WeakMap();
+    var fullscreenFrame = null;
+    var fullscreenHolder = null;
+    var fullscreenHome = null;
+    var fullscreenReturnFocus = null;
+    var mapQueue = [];
+    var mapQueueTimer = null;
+    var MAP_QUEUE_DELAY = 180;
+    var preconnected = false;
 
     function num(value, fallback, min, max) {
         var n = Number(value);
         return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+    }
+    function preconnect() {
+        if (preconnected) return;
+        preconnected = true;
+        ['https://cdn.jsdelivr.net', 'https://fastly.jsdelivr.net'].forEach(function (host) {
+            var link = document.createElement('link');
+            link.rel = 'preconnect';
+            link.href = host;
+            link.crossOrigin = 'anonymous';
+            document.head.appendChild(link);
+        });
+    }
+    // Load a support script from jsDelivr, then fall back to its other edge.
+    function loadSupport(name, done) {
+        var index = 0;
+        function attempt() {
+            if (index >= SUPPORT_BASES.length) { done(false); return; }
+            var script = document.createElement('script');
+            script.src = SUPPORT_BASES[index++] + name;
+            script.onload = function () { done(true); };
+            script.onerror = function () {
+                script.onerror = null;
+                if (script.parentNode) script.parentNode.removeChild(script);
+                attempt();
+            };
+            document.head.appendChild(script);
+        }
+        attempt();
+    }
+    function loadFirstScript(urls, done) {
+        var index = 0;
+        function attempt() {
+            if (index >= urls.length) { done(false); return; }
+            var script = document.createElement('script');
+            script.src = urls[index++];
+            script.onload = function () { done(true); };
+            script.onerror = function () {
+                script.onerror = null;
+                if (script.parentNode) script.parentNode.removeChild(script);
+                attempt();
+            };
+            document.head.appendChild(script);
+        }
+        attempt();
+    }
+    function loadFirstStylesheet(urls) {
+        var index = 0;
+        function attempt() {
+            if (index >= urls.length) return;
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = urls[index++];
+            link.onerror = function () {
+                link.onerror = null;
+                if (link.parentNode) link.parentNode.removeChild(link);
+                attempt();
+            };
+            document.head.appendChild(link);
+        }
+        attempt();
+    }
+    // Render one map at a time. Opening several maps in the same tick used
+    // to start 30-60 tile downloads at once, which made the CDN stall.
+    function queueMap(frame, legacy) {
+        if (!frame) return;
+        var attr = legacy ? 'data-ls-legacy-queued' : 'data-ls-map-queued';
+        if (frame.getAttribute(attr) === '1') return;
+        frame.setAttribute(attr, '1');
+        mapQueue.push({frame: frame, legacy: !!legacy});
+        if (mapQueueTimer === null) {
+            mapQueueTimer = window.setTimeout(processMapQueue, 0);
+        }
+    }
+    function processMapQueue() {
+        mapQueueTimer = null;
+        var job = mapQueue.shift();
+        if (!job) return;
+        if (job.legacy) makeLegacyMap(job.frame);
+        else renderOsrsMap(job.frame);
+        if (mapQueue.length) {
+            mapQueueTimer = window.setTimeout(processMapQueue, MAP_QUEUE_DELAY);
+        }
+    }
+    function requestMap(frame, legacy) {
+        if (legacy) loadLegacyLeaflet([frame], []);
+        else loadLegacyLeaflet([], [frame]);
+    }
+    var mapObserver = (typeof IntersectionObserver !== 'undefined') ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            mapObserver.unobserve(entry.target);
+            if (entry.target.classList.contains('ls-osrs-map-frame')) requestMap(entry.target, false);
+            else if (entry.target.classList.contains('rs-map')) requestMap(entry.target, true);
+        });
+    }, {rootMargin: '300px 0px'}) : null;
+    function observeMap(frame, legacy) {
+        if (!frame || frame.getAttribute('data-ls-map-observed') === '1') return;
+        frame.setAttribute('data-ls-map-observed', '1');
+        if (mapObserver) mapObserver.observe(frame);
+        else requestMap(frame, legacy);
     }
     function gameCoords(x, y) {
         return L.latLng((y - 64) * 4, x * 4);
@@ -81,6 +199,12 @@
         if (key.includes('purple')) return '#b18add';
         return '#d4ac63';
     }
+    function pinSvg(colour) {
+        // Matches the OSRS wiki pin: white centre dot on a teardrop, 26x42 on screen.
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="42" viewBox="0 0 44 71" aria-hidden="true" focusable="false">'
+            + '<path d="M3.3 33a21.6 21.6 0 1 1 37.5 0L22 70.6z" fill="' + colour + '"/>'
+            + '<circle cx="22" cy="22.1" r="8.9" fill="#fff"/></svg>';
+    }
     function createFeature(feature, activePlane) {
         if (!feature || feature.type !== 'Feature' || !feature.geometry) return null;
         var props = feature.properties || {};
@@ -117,9 +241,10 @@
                         if (label) label.textContent = displayLabel; }
                 });
             } else {
+                // Same teardrop pin the OSRS wiki uses (26x42, tip on the point).
                 var pin = L.divIcon({className: 'ls-map-pin-icon',
-                    html: '<span class="ls-map-pin" style="--ls-pin:' + iconColour(props.icon) + '"></span>',
-                    iconSize: [22, 28], iconAnchor: [11, 28], popupAnchor: [0, -24]});
+                    html: pinSvg(iconColour(props.icon)),
+                    iconSize: [26, 42], iconAnchor: [13, 42], popupAnchor: [0, -36]});
                 layer = L.marker(point, {icon: pin});
             }
         } else if (type === 'LineString') {
@@ -143,6 +268,116 @@
         if (layer && (props.title || props.description)) layer.bindPopup(featurePopup(props, anchor));
         return layer;
     }
+    function closeFullscreen() {
+        if (!fullscreenFrame || !fullscreenHolder) return;
+        var frame = fullscreenFrame;
+        var holder = fullscreenHolder;
+        var home = fullscreenHome;
+        // The map container lives inside the overlay now, so look there.
+        var target = holder.querySelector('.ls-osrs-map-placeholder');
+        fullscreenFrame = null;
+        fullscreenHolder = null;
+        fullscreenHome = null;
+        if (target && home && home.parent) {
+            target.style.height = home.height;
+            target.classList.remove('ls-map-fs-target');
+            if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(target, home.next);
+            else home.parent.appendChild(target);
+        }
+        if (holder.parentNode) holder.parentNode.removeChild(holder);
+        document.documentElement.classList.remove('ls-map-fs-open');
+        var map = mapInstances.get(frame);
+        if (map) {
+            var button = map._lsFullscreenButton;
+            if (button) {
+                button.classList.remove('ls-map-fs-active');
+                button.title = 'Full screen map';
+                button.setAttribute('aria-label', 'Open map full screen');
+            }
+            window.setTimeout(function () { map.invalidateSize({animate: false, pan: false}); }, 0);
+            window.setTimeout(function () { map.invalidateSize({animate: false, pan: false}); }, 160);
+        }
+        if (fullscreenReturnFocus && fullscreenReturnFocus.focus) {
+            try { fullscreenReturnFocus.focus(); } catch (err) {}
+        }
+        fullscreenReturnFocus = null;
+    }
+    function openFullscreen(frame) {
+        if (!frame) return;
+        if (fullscreenFrame === frame) return;
+        if (fullscreenFrame) closeFullscreen();
+        var map = mapInstances.get(frame);
+        var target = frame.querySelector('.ls-osrs-map-placeholder');
+        if (!map || !target) return;
+        var holder = document.createElement('div');
+        holder.className = 'ls-map-fullscreen';
+        holder.setAttribute('role', 'dialog');
+        holder.setAttribute('aria-modal', 'true');
+        holder.setAttribute('aria-label', 'Full screen map');
+        var head = document.createElement('div');
+        head.className = 'ls-map-fs-head';
+        var title = document.createElement('span');
+        title.className = 'ls-map-fs-title';
+        var pageTitle = (typeof mw !== 'undefined' && mw.config && mw.config.get) ? mw.config.get('wgTitle') : '';
+        title.textContent = frame.getAttribute('data-ls-map-caption') || pageTitle || 'Map';
+        var coords = document.createElement('span');
+        coords.className = 'ls-map-fs-coords';
+        var x = frame.getAttribute('data-ls-map-x');
+        var y = frame.getAttribute('data-ls-map-y');
+        var plane = frame.getAttribute('data-ls-map-plane');
+        coords.textContent = x && y ? (x + ', ' + y + (plane ? ' · plane ' + plane : '')) : '';
+        var actions = document.createElement('span');
+        actions.className = 'ls-map-fs-actions';
+        var atlas = frame.querySelector('.ls-osrs-map-footer a');
+        if (atlas && atlas.href) {
+            var link = document.createElement('a');
+            link.className = 'ls-map-fs-atlas';
+            link.href = atlas.href;
+            link.textContent = 'Open in atlas';
+            actions.appendChild(link);
+        }
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'ls-map-fs-close';
+        close.innerHTML = '<span aria-hidden="true">\u2715</span> Close';
+        close.addEventListener('click', closeFullscreen);
+        actions.appendChild(close);
+        head.appendChild(title);
+        head.appendChild(coords);
+        head.appendChild(actions);
+        var body = document.createElement('div');
+        body.className = 'ls-map-fs-body';
+        holder.appendChild(head);
+        holder.appendChild(body);
+        fullscreenReturnFocus = document.activeElement;
+        fullscreenHome = {parent: target.parentNode, next: target.nextSibling, height: target.style.height};
+        fullscreenFrame = frame;
+        fullscreenHolder = holder;
+        document.body.appendChild(holder);
+        target.style.height = '100%';
+        target.classList.add('ls-map-fs-target');
+        body.appendChild(target);
+        document.documentElement.classList.add('ls-map-fs-open');
+        var button = map._lsFullscreenButton;
+        if (button) {
+            button.classList.add('ls-map-fs-active');
+            button.title = 'Exit full screen';
+            button.setAttribute('aria-label', 'Exit full screen map');
+        }
+        close.focus();
+        function resize() {
+            map.invalidateSize({animate: false, pan: false});
+        }
+        window.requestAnimationFrame(function () {
+            resize();
+            window.requestAnimationFrame(resize);
+        });
+    }
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape' || !fullscreenFrame) return;
+        event.preventDefault();
+        closeFullscreen();
+    }, true);
     function renderOsrsMap(frame) {
         if (frame.getAttribute('data-ls-map-ready') === '1') return;
         var target = frame.querySelector('.ls-osrs-map-placeholder');
@@ -182,7 +417,7 @@
                 zoomControl: true, zoomSnap: 1, attributionControl: false, preferCanvas: true});
             var tileLayer = window.createLegacy667TileLayer(L, {
                 getPlane: function () { return floor; },
-                baseUrls: ['https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/tiles/legacy667/'],
+                baseUrls: TILE_BASES,
                 options: { bounds: bounds }
             });
             var count = 0;
@@ -196,36 +431,75 @@
             status.textContent = 'Loading LegacyScape map…';
             target.parentNode.appendChild(status);
             var errors = 0;
+            function showRetry(message) {
+                status.hidden = false;
+                status.textContent = message + ' ';
+                var retry = document.createElement('button');
+                retry.type = 'button';
+                retry.textContent = 'Retry';
+                retry.addEventListener('click', function () {
+                    retry.disabled = true;
+                    errors = 0;
+                    status.textContent = 'Loading map…';
+                    tileLayer.redraw();
+                });
+                status.appendChild(retry);
+            }
             tileLayer.on('loading', function () { errors = 0; status.hidden = false; status.textContent = 'Loading map…'; });
             tileLayer.on('tileerror', function () {errors++;});
             tileLayer.on('load', function () {
                 status.hidden = !errors;
-                if (errors) {
-                    status.textContent = 'Some tiles could not load. ';
-                    var retry = document.createElement('button');
-                    retry.type = 'button';
-                    retry.textContent = 'Retry';
-                    retry.addEventListener('click', function () { tileLayer.redraw(); });
-                    status.appendChild(retry);
-                }
+                if (errors) showRetry('Some map tiles could not load.');
             });
             tileLayer.addTo(map);
+            var fullscreenControl = L.control({position: 'topright'});
+            fullscreenControl.onAdd = function () {
+                var bar = L.DomUtil.create('div', 'leaflet-bar ls-map-fs-control');
+                var btn = L.DomUtil.create('a', 'ls-map-fs-link', bar);
+                btn.href = '#';
+                btn.title = 'Full screen map';
+                btn.setAttribute('role', 'button');
+                btn.setAttribute('aria-label', 'Open map full screen');
+                btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+                L.DomEvent.disableClickPropagation(bar);
+                L.DomEvent.on(btn, 'click', function (event) {
+                    L.DomEvent.preventDefault(event);
+                    L.DomEvent.stopPropagation(event);
+                    if (fullscreenFrame === frame) closeFullscreen();
+                    else openFullscreen(frame);
+                });
+                map._lsFullscreenButton = btn;
+                return bar;
+            };
+            fullscreenControl.addTo(map);
             window.setTimeout(function () {
                 map.invalidateSize({animate: false});
             }, 60);
             // Wiki tables and collapsible sections can resize after initial paint.
+            // Debounce, or every layout pixel-change would reset and re-request tiles.
             if (typeof ResizeObserver !== 'undefined') {
+                var resizeTimer = null;
                 var observer = new ResizeObserver(function () {
-                    map.invalidateSize({animate: false, pan: false});
+                    window.clearTimeout(resizeTimer);
+                    resizeTimer = window.setTimeout(function () {
+                        map.invalidateSize({animate: false, pan: false});
+                    }, 140);
                 });
                 observer.observe(target);
             }
             window.setTimeout(function () {
-                if (!status.hidden && !errors) status.textContent = 'Map tiles are slow to load — you can still open the full map below.';
+                if (status.hidden || status.querySelector('button')) return;
+                showRetry('Map tiles are taking longer than usual. Retry, or open the full map below.');
             }, 12000);
             mapInstances.set(frame, map);
+            if (frame.getAttribute('data-ls-map-fs-pending') === '1') {
+                frame.removeAttribute('data-ls-map-fs-pending');
+                openFullscreen(frame);
+            }
         } catch (err) {
             frame.removeAttribute('data-ls-map-ready');
+            frame.removeAttribute('data-ls-map-queued');
+            frame.removeAttribute('data-ls-map-fs-pending');
             target.textContent = 'Map could not load. Use the full map link below.';
             target.classList.add('ls-map-error');
             console.error('[LegacyScape] OSRS map failed:', err);
@@ -264,7 +538,7 @@
             });
             window.createLegacy667TileLayer(L, {
                 getPlane: function () { return plane; },
-                baseUrls: ['https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v2/tiles/legacy667/'],
+                baseUrls: TILE_BASES,
                 options: { bounds: bounds }
             }).addTo(leaflet);
             leaflet.setView(oldCoords(x, y, true), zoom, { animate: false });
@@ -281,42 +555,52 @@
             }
             window.setTimeout(function () { leaflet.invalidateSize({animate: false}); }, 50);
             if (typeof ResizeObserver !== 'undefined') {
+                var resizeTimer = null;
                 var observer = new ResizeObserver(function () {
-                    leaflet.invalidateSize({animate: false, pan: false});
+                    window.clearTimeout(resizeTimer);
+                    resizeTimer = window.setTimeout(function () {
+                        leaflet.invalidateSize({animate: false, pan: false});
+                    }, 140);
                 });
                 observer.observe(el);
             }
         } catch (error) {
             el.removeAttribute('data-loaded');
+            el.removeAttribute('data-ls-legacy-queued');
             el.textContent = 'Unable to initialize map.';
             console.error('[LegacyScape] Old map failed:', error);
         }
+    }
+    function showSupportError() {
+        pendingModernMaps.splice(0).forEach(function (frame) {
+            frame.removeAttribute('data-ls-map-queued');
+            frame.removeAttribute('data-ls-map-fs-pending');
+            var target = frame.querySelector('.ls-osrs-map-placeholder');
+            if (target) target.textContent = 'Map support could not load. Close and reopen the map to retry, or use the full map link.';
+        });
+        pendingLegacyMaps.splice(0).forEach(function (el) {
+            el.removeAttribute('data-ls-legacy-queued');
+            el.textContent = 'Could not load the map library.';
+        });
     }
     function drainLegacyMaps() {
         if (!window.createLegacy667TileLayer || !window.Legacy667TileCoverage) {
             if (supportLoading) return;
             supportLoading = true;
-            function loadScript(name, next) {
-                var script = document.createElement('script');
-                script.src = SUPPORT_BASE + name;
-                script.onload = next;
-                script.onerror = function () {
+            preconnect();
+            loadSupport('legacy_tile_manifest.js', function (manifestOk) {
+                if (!manifestOk) { supportLoading = false; showSupportError(); return; }
+                loadSupport('legacy_tile_layer.js', function (layerOk) {
                     supportLoading = false;
-                    pendingModernMaps.forEach(function (frame) {
-                        var target = frame.querySelector('.ls-osrs-map-placeholder');
-                        if (target) target.textContent = 'Map support could not load. Close and reopen the map to retry, or use the full map link.';
-                    });
-                };
-                document.head.appendChild(script);
-            }
-            loadScript('legacy_tile_manifest.js', function () {
-                loadScript('legacy_tile_layer.js', function () { supportLoading = false; drainLegacyMaps(); });
+                    if (!layerOk) { showSupportError(); return; }
+                    drainLegacyMaps();
+                });
             });
             return;
         }
         setupLegacyCRS();
-        pendingModernMaps.splice(0).forEach(renderOsrsMap);
-        pendingLegacyMaps.splice(0).forEach(makeLegacyMap);
+        pendingModernMaps.splice(0).forEach(function (frame) { queueMap(frame, false); });
+        pendingLegacyMaps.splice(0).forEach(function (el) { queueMap(el, true); });
     }
     function loadLegacyLeaflet(legacyNodes, modernNodes) {
         pendingLegacyMaps = pendingLegacyMaps.concat(legacyNodes || []);
@@ -325,36 +609,42 @@
         if (leafletLoading) return;
         leafletLoading = true;
 
-        if (!document.querySelector('link[data-ls-leaflet]')) {
-            var css = document.createElement('link');
-            css.rel = 'stylesheet';
-            css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
-            css.setAttribute('data-ls-leaflet', '1');
-            document.head.appendChild(css);
+        if (!leafletCssRequested) {
+            leafletCssRequested = true;
+            loadFirstStylesheet([
+                'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
+                'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+            ]);
         }
         if (window.L && window.L.map) {
             initializedLeaflet = true;
             leafletLoading = false;
             return drainLegacyMaps();
         }
-        var js = document.createElement('script');
-        js.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
-        js.onload = function () { initializedLeaflet = true; leafletLoading = false; drainLegacyMaps(); };
-        js.onerror = function () {
+        loadFirstScript([
+            'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+            'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+        ], function (ok) {
             leafletLoading = false;
-            pendingLegacyMaps.splice(0).forEach(function (el) {
-                el.textContent = 'Could not load the map library.';
-            });
-            pendingModernMaps.splice(0).forEach(function (frame) {
-                var target = frame.querySelector('.ls-osrs-map-placeholder');
-                if (target) {
-                    target.textContent = 'Could not load Leaflet. Please check your browser console.';
-                    target.classList.add('ls-map-error');
-                }
-            });
-            console.error('[LegacyScape v4] Leaflet was blocked or could not be downloaded.');
-        };
-        document.head.appendChild(js);
+            if (!ok) {
+                pendingLegacyMaps.splice(0).forEach(function (el) {
+                    el.removeAttribute('data-ls-legacy-queued');
+                    el.textContent = 'Could not load the map library.';
+                });
+                pendingModernMaps.splice(0).forEach(function (frame) {
+                    frame.removeAttribute('data-ls-map-queued');
+                    var target = frame.querySelector('.ls-osrs-map-placeholder');
+                    if (target) {
+                        target.textContent = 'Could not load Leaflet. Please check your browser console.';
+                        target.classList.add('ls-map-error');
+                    }
+                });
+                console.error('[LegacyScape v4] Leaflet was blocked or could not be downloaded.');
+                return;
+            }
+            initializedLeaflet = true;
+            drainLegacyMaps();
+        });
     }
 
     function prepareToggle(frame) {
@@ -383,10 +673,12 @@
             button.setAttribute('aria-label', open ? 'Hide map' : 'Show map');
             button.setAttribute('aria-expanded', String(open));
             if (!open) return;
-            if (frame.getAttribute('data-ls-map-ready') !== '1') loadLegacyLeaflet([], [frame]);
-            else {
-                var map = mapInstances.get(frame);
-                if (map) window.setTimeout(function () { map.invalidateSize({animate: false, pan: false}); }, 0);
+            // Match the OSRS wiki: "Show map" opens the full-screen map.
+            if (frame.getAttribute('data-ls-map-ready') !== '1') {
+                frame.setAttribute('data-ls-map-fs-pending', '1');
+                loadLegacyLeaflet([], [frame]);
+            } else {
+                openFullscreen(frame);
             }
         });
     }
@@ -399,14 +691,16 @@
         var legacy = [];
         if (root.matches && root.matches('.rs-map') && root.getAttribute('data-loaded') !== '1') legacy.push(root);
         root.querySelectorAll('.rs-map:not([data-loaded="1"])').forEach(function (el) { legacy.push(el); });
-        modern = modern.filter(function (frame) {
+        modern.forEach(function (frame) {
             if (frame.getAttribute('data-ls-map-lazy') === '1' || frame.closest('td')) {
                 prepareToggle(frame);
-                return false;
+                return;
             }
-            return true;
+            // Do not start every map on the page at once; wait until it is
+            // close to the viewport. The queue still renders them one by one.
+            observeMap(frame, false);
         });
-        if (legacy.length || modern.length) loadLegacyLeaflet(legacy, modern);
+        legacy.forEach(function (el) { observeMap(el, true); });
     }
 
     function initChargeSwitchers(root) {

@@ -25,8 +25,10 @@ from an administrator account.
 ## Behavior
 
 Location rows show compact Show map buttons. They create a Leaflet map only when
-opened and retain all pins and an Open full map link. Maps can be closed, reopened,
-and resized. Known unexported regions are transparent; failed downloads are retried
+opened, then open it full screen the way the OSRS wiki does; Close or Escape returns
+to the page and leaves the inline map available. Maps retain all pins and an Open in
+atlas link, and can be closed, reopened, and resized. Pins use the OSRS 26x42 teardrop
+at a constant screen size. Known unexported regions are transparent; failed downloads are retried
 and expose a Retry action after persistent failure. Unsupported mapIDs display a
 message rather than the wrong surface map. Only mapID=0 is exported.
 
