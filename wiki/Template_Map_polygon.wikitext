@@ -1,0 +1,8 @@
+<includeonly>{{#invoke:Map polygon|main}}</includeonly><noinclude>
+Creates a LegacyScape map polygon from coordinates. 2011-safe; it does not use OSRS music Bucket data.
+
+<pre><nowiki>{{Map polygon|3220,3218|3230,3218|3230,3228|3220,3228|plane=0}}</nowiki></pre>
+<pre><nowiki>{{Map polygon|coords=3220,3218|3230,3218|3230,3228|plane=0|stroke=#d33|fill=#d33}}</nowiki></pre>
+
+Arguments: positional x,y pairs, or `coords=`, or `json=` (GeoJSON ring). Optional: `plane=`, `mapID=`, `stroke=`, `fill=`, `fill-opacity=`, `stroke-width=`.
+</noinclude>

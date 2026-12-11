@@ -1,0 +1,14 @@
+<includeonly>{{#invoke:Mapkey|main}}</includeonly><noinclude>
+Map legend/key for LegacyScape maps. Compatible with OSRS {{Mapkey}} arguments.
+
+<pre><nowiki>{{Mapkey
+|title=Legend
+|col=2
+|borders=yes
+|line1=bar...#ff0000,text=Area
+|line2=dot...#00aa00,text=Point
+|line3=alt...[[File:Yes check.svg]],text=Icon row
+}}</nowiki></pre>
+
+Line format: `shape...colour,text=label` where shape is square (default), bar, vbar, dot, polygon, circle, diamond or triangle; use `alt...wikitext,text=label` for a custom icon. Optional: `title=`, `col=`, `borders=yes`, `width=`.
+</noinclude>

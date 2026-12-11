@@ -1,0 +1,13 @@
+{
+	"features": {
+		"type": "TEXT",
+		"index": false
+	},
+	"options": {
+		"type": "TEXT",
+		"index": false
+	},
+	"is_historic": {
+		"type": "BOOLEAN"
+	}
+}

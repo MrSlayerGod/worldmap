@@ -205,7 +205,10 @@ end
 -- Parse all arguments
 function ParseArgs(args)
   if hc(args.fromBucket) then
-    MapError('fromBucket requires OSRS Bucket extension and is not available on Miraheze')
+    if not (mw.ext and mw.ext.bucket) then
+      MapError('fromBucket requires the Bucket extension, which is not available on this wiki')
+    end
+    return LoadMap(args)
   end
 
   local features = {}

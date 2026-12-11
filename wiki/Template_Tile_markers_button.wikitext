@@ -1,0 +1,5 @@
+<includeonly>{{#invoke:Tile markers button|main}}</includeonly><noinclude>
+Renders a RuneLite tile-marker JSON page as a map preview. Use via {{T|Tile markers box}}; direct use accepts the JSON page as the 1st parameter.
+
+Preview only: LegacyScape does not copy tile markers to the RuneLite client.
+</noinclude>

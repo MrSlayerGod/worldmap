@@ -1,0 +1,17 @@
+{| class="wikitable tilemarker-box" style="text-align:center; margin:4px; {{#switch:{{{align|right}}}
+|left=float:left; margin-left:0; clear:left;
+|right=float:right; margin-right:0; clear:right;
+|center=margin-left:auto; margin-right:auto;}}"
+|-
+! {{#if:{{{2|}}}|{{{2}}}|Tile markers}}
+|-
+| {{#if:{{{1|}}}|{{#invoke:Tile markers button|main}}|<small>Add a RuneLite tile-marker JSON page (1st parameter) to show markers.</small>}}
+|-
+| {{#if:{{{1|}}}|[[{{{1}}}|Data]]|Data}}
+|}
+<noinclude>
+Displays a preview of a RuneLite tile-marker JSON page (1st parameter). Optional 2nd parameter sets the box title; `align=left|center|right` sets placement.
+
+<pre><nowiki>{{Tile markers box|Module:Tile markers/Example.json|Example markers|align=center}}</nowiki></pre>
+Set `showpreview=no` to hide the map preview.
+</noinclude>

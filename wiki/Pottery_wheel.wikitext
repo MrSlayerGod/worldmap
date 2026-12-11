@@ -4,7 +4,7 @@
 |release = [[8 May]] [[2001]]
 |members = No
 |quest = None
-|location = [[Barbarian Village]], [[Crafting Guild]], [[Exam Centre]], [[East Ardougne]], [[Rellekka]], [[Sophanem]]
+|location = [[Gunnarsgrunn]], [[Crafting Guild]], [[Exam Centre]], [[East Ardougne]], [[Rellekka]], [[Sophanem]]
 |options = Use
 |examine = Used for fashioning clay items.
 |map = No
@@ -33,18 +33,16 @@ A '''Potter's Wheel''' is used to mould [[soft clay]] into unfired pottery. With
 |x:2935,y:3289,icon:greenPin|x:2935,y:3291,icon:greenPin|x:2938,y:3289,icon:greenPin|x:2938,y:3291,icon:greenPin
 |mtype = pin
 |version = 14887
-|leagueRegion = Asgarnia
 }}
 {{ObjectLocLine
 |name = Potter's Wheel
-|location = [[Barbarian Village]]
+|location = [[Gunnarsgrunn]]
 |members = No
 |mapID = 0
 |plane = 0
 |x:3087,y:3409,icon:greenPin|x:3087,y:3410,icon:greenPin
 |mtype = pin
 |version = 14887
-|leagueRegion = Misthalin
 }}
 {{ObjectLocLine
 |name = Potter's Wheel
@@ -55,7 +53,6 @@ A '''Potter's Wheel''' is used to mould [[soft clay]] into unfired pottery. With
 |x:2620,y:3659,icon:greenPin
 |mtype = pin
 |version = 4310
-|leagueRegion = Fremennik
 }}
 {{ObjectLocLine
 |name = Potter's Wheel
@@ -66,7 +63,6 @@ A '''Potter's Wheel''' is used to mould [[soft clay]] into unfired pottery. With
 |x:3357,y:3333,icon:greenPin
 |mtype = pin
 |version = 14887
-|leagueRegion = Misthalin
 }}
 {{ObjectLocLine
 |name = Potter's Wheel
@@ -77,7 +73,6 @@ A '''Potter's Wheel''' is used to mould [[soft clay]] into unfired pottery. With
 |x:3314,y:2773,icon:bluePin
 |mtype = pin
 |version = 20375
-|leagueRegion = Desert
 }}
 {{ObjectTableBottom}}
 

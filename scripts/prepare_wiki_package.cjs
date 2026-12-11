@@ -16,6 +16,10 @@ lua = lua.replace('  local features, mapOpts = ParseArgs(args)', `  -- Legacy co
   local features, mapOpts = ParseArgs(args)
   if tostring(args.marker or ''):lower() == 'no' then features = {} end`);
 lua = lua.replaceAll('https://mrslayergod.github.io/worldmap/wiki-map.html', 'https://mrslayergod.github.io/worldmap/');
+// Bucket is installed on this wiki, so fromBucket must load instead of erroring.
+lua = lua.replace(
+    "  if hc(args.fromBucket) then\n    MapError('fromBucket requires OSRS Bucket extension and is not available on Miraheze')\n  end",
+    "  if hc(args.fromBucket) then\n    if not (mw.ext and mw.ext.bucket) then\n      MapError('fromBucket requires the Bucket extension, which is not available on this wiki')\n    end\n    return LoadMap(args)\n  end");
 const start = lua.indexOf("  if mapOpts.type == 'maplink' then", lua.indexOf('function CreateMapElement'));
 const end = lua.indexOf("  local align =", start);
 lua = lua.slice(0, start) + lua.slice(end);
@@ -32,7 +36,11 @@ Default display is a map frame. type=maplink provides a Show map control.
 OSRS zooms -3 through 3 are translated to atlas zooms 4 through 9.
 Legacy atlas zooms 4-11 and positional x/y pairs are also accepted.
 Only mapID=0 is exported; unsupported IDs display an explanatory message.
-No OSRS Bucket/Kartographer extension is required. Native cache detail ends at zoom 8.
+Kartographer is not required. Native cache detail ends at zoom 8.
+
+Bucket storage is available on this wiki: add <code>bucket=yes</code> to a map to store its features in [[Bucket:Map]], then render them elsewhere with <code>fromBucket=Page name</code> (optionally <code>bucketName=</code> for a named instance).
+
+See also {{T|Map polygon}} for coordinate polygons and {{T|Mapkey}} for legend keys.
 </noinclude>\n`);
 let loc = read('Module_LocLine.txt');
 loc = loc.replace("local embed = yesno(hc(args.embed) and args.embed or 'yes')", "local embed = yesno(hc(args.embed) and args.embed or 'no')");

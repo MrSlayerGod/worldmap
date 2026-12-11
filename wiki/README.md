@@ -8,17 +8,19 @@ There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge nat
 ## Install in this order
 
 1. Upload the PNGs from assets/ on Special:Upload using the exact filenames.
-2. Replace Module:Map with Module_Map.lua.
-3. Replace Template:Map with Template_Map.wikitext.
-4. Replace Module:LocLine with Module_LocLine.lua.
-5. Replace Module:Infobox Scenery with Module_Infobox_Scenery.lua.
-6. Replace MediaWiki:Common.js with Common.js. It preserves the existing quest checklist and charge switcher and adds proper version switching.
-7. Append Common-map.css to MediaWiki:Common.css. Do not replace the full stylesheet.
-8. Replace Pottery wheel with Pottery_wheel.wikitext, then hard refresh and purge its cache if needed.
+2. Create [[Bucket:Map]] with `Bucket_Map.json` (Bucket schema: `features`, `options`, `is_historic`).
+3. Replace Module:Map with Module_Map.lua.
+4. Replace Template:Map with Template_Map.wikitext.
+5. Replace Module:LocLine with Module_LocLine.lua.
+6. Replace Module:Infobox Scenery with Module_Infobox_Scenery.lua.
+7. Replace MediaWiki:Common.js with Common.js. It preserves the existing quest checklist, charge switcher, WikiSync loader, equipment buttons and 2011 theme toggle, and adds proper version switching.
+8. Append Common-map.css to MediaWiki:Common.css. Do not replace the full stylesheet.
+9. Replace Pottery wheel with Pottery_wheel.wikitext, then hard refresh and purge its cache if needed.
+10. Optional map extras: Module_Map_polygon.lua + Template_Map_polygon.wikitext, Module_Mapkey.lua + Template_Mapkey.wikitext, and Module_Tile_markers_button.lua + Template_Tile_markers_box.wikitext / Template_Tile_markers_button.wikitext.
 
 Interface-administrator rights are required for the protected JavaScript/CSS pages.
-GitHub Pages deployment does not perform these wiki edits. The connected browser
-currently reports no permission to edit MediaWiki:Common.js.
+GitHub Pages deployment does not perform these wiki edits; run the steps above
+from an administrator account.
 
 ## Behavior
 
@@ -56,8 +58,17 @@ not a claim of full OSRS extension parity. The source pages are
 https://legacyscape667.miraheze.org/wiki/Module:Map and Module:LocLine, with the
 OSRS originals at https://oldschool.runescape.wiki/w/Module:Map and
 https://oldschool.runescape.wiki/w/Template:Map. Preserve their attribution and
-applicable wiki licensing when publishing. OSRS Bucket/Kartographer extensions
-are not installed on this Miraheze wiki; fromBucket explicitly explains that limit.
+applicable wiki licensing when publishing.
+
+Bucket is installed on this wiki (namespace 9592, `editbucket` right), so
+Module:Map accepts `bucket=yes|hist|both` and `fromBucket=Page name` and stores
+features in [[Bucket:Map]]. The loader only errors when the Bucket extension
+itself is unavailable. Kartographer is not required.
+
+Map polygon (`Module_Map_polygon.lua`) is coordinate-based and intentionally
+does not read OSRS music-track Bucket rows. Mapkey (`Module_Mapkey.lua`) uses
+core `mw.html` only. Tile markers (`Module_Tile_markers_button.lua`) renders
+RuneLite tile-marker JSON as a preview; it does not copy markers into the client.
 
 QA: Node tile-layer tests cover failed primary/fallback, retries, known-empty
 coverage and stale-view cancellation. Lua tests exercise real parser calls for
