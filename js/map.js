@@ -24,8 +24,8 @@ $(document).ready(function () {
     const startX = 50;
     const startY = 50;
     const minZoom = 4;
-    // Like the OSRS map: at most 2x the native zoom-8 tiles (8 px per game tile).
-    const maxZoom = 9;
+    // Like the OSRS map: 100% (zoom 8, native tiles) up to 800% (zoom 11).
+    const maxZoom = 11;
     const maxWikiMarkers = 200;
     const wikiPinIcon = L.divIcon({
         className: 'ls-map-pin-icon',

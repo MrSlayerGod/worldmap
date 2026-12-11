@@ -62,7 +62,7 @@
             }
         });
         const layer = new Layer('', Object.assign({
-            tileSize: 256, minZoom: 4, maxZoom: 9,
+            tileSize: 256, minZoom: 4, maxZoom: 11,
             minNativeZoom: 4, maxNativeZoom: 8, noWrap: true
         }, settings.options));
         layer.on('tileunload', (event) => {

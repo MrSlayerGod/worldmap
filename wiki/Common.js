@@ -12,7 +12,7 @@
     // LegacyScape 667 World Atlas is now published at /worldmap/.
     // Embed maps directly with Leaflet: no iframe, frame-src CSP or postMessage.
     var ATLAS_BASE = 'https://mrslayergod.github.io/worldmap/';
-    window.LegacyScapeWikiMapVersion = 'v12-667-osrs-fullscreen';
+    window.LegacyScapeWikiMapVersion = 'v13-667-osrs-zoom-800';
     // The wiki CSP allows both jsDelivr edges for scripts but only the
     // cdn.jsdelivr.net edge for images, so tiles stay on that one host and
     // retry there. GitHub Pages is blocked by the CSP and is not used.
@@ -25,8 +25,8 @@
     ];
     // Facility icon sprites, drawn as crisp markers over the icon-free tiles.
     var ICON_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/resources/map-icons/';
-    // Like the OSRS map: zoom in to at most 2x the native tiles.
-    var MAX_ZOOM = 9;
+    // Like the OSRS map: 100% (zoom 8, native tiles) up to 800% (zoom 11).
+    var MAX_ZOOM = 11;
     var supportLoading = false;
     var toggleCount = 0;
     var initializedLeaflet = false;
@@ -165,6 +165,18 @@
         var centre = map.getCenter();
         map.invalidateSize({animate: false, pan: false});
         map.setView(centre, map.getZoom(), {animate: false});
+    }
+    // OSRS-style zoom readout between + and -: 100% is the native tile scale.
+    function addZoomPercent(map) {
+        var control = map.zoomControl && map.zoomControl.getContainer();
+        if (!control) return;
+        var label = document.createElement('span');
+        label.className = 'ls-map-zoom-level';
+        label.setAttribute('aria-live', 'polite');
+        control.insertBefore(label, control.lastChild);
+        function update() { label.textContent = Math.round(Math.pow(2, map.getZoom() - 8) * 100) + '%'; }
+        map.on('zoomend', update);
+        update();
     }
     function addMapIcons(map, plane) {
         if (!window.createLegacy667IconLayer || !window.Legacy667MapIcons) return;
@@ -457,7 +469,7 @@
             var tileLayer = window.createLegacy667TileLayer(L, {
                 getPlane: function () { return floor; },
                 baseUrls: TILE_BASES,
-                options: { bounds: bounds }
+                options: { bounds: bounds, maxZoom: MAX_ZOOM }
             });
             var count = 0;
             var pinBounds = L.latLngBounds([]);
@@ -474,6 +486,7 @@
             map.setView(gameCoords(x + 0.5, y + 0.5), zoom, {animate: false});
             tileLayer.addTo(map);
             addMapIcons(map, floor);
+            addZoomPercent(map);
             var fullscreenControl = L.control({position: 'topright'});
             fullscreenControl.onAdd = function () {
                 var bar = L.DomUtil.create('div', 'leaflet-bar ls-map-fs-control');
@@ -557,9 +570,10 @@
             window.createLegacy667TileLayer(L, {
                 getPlane: function () { return plane; },
                 baseUrls: TILE_BASES,
-                options: { bounds: bounds }
+                options: { bounds: bounds, maxZoom: MAX_ZOOM }
             }).addTo(leaflet);
             addMapIcons(leaflet, plane);
+            addZoomPercent(leaflet);
             leaflet.setView(oldCoords(x, y, true), zoom, { animate: false });
             if (showMarker) {
                 var raw = el.getAttribute('data-coords') || (x + ',' + y);

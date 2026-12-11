@@ -11,8 +11,9 @@ There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge nat
   (address gets #mapFullscreen, so Back closes it, as do Escape and Close) and
   zooms out to fit every pin of that location. No inline map is left behind.
 
-- Zoom is capped like the OSRS map: at most 2x the native tiles (zoom 9). Map
-  icons stay at their real sprite size at every zoom.
+- Zoom matches the OSRS map: 100% (zoom 8, native tiles) up to 800% (zoom 11),
+  with an OSRS-style percentage between the + and - buttons. Map icons stay at
+  their real sprite size at every zoom.
 - The "Loading map…" and "taking longer than usual / Retry" messages were removed
   from wiki maps; failed tiles are still retried automatically.
 - Common.js now loads from the `map-wiki-667-v4` tag.

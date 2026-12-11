@@ -93,3 +93,10 @@ html.ls-map-fs-open, html.ls-map-fs-open body { overflow: hidden !important; }
 }
 .leaflet-tooltip-top.ls667-icon-tip::before { border-top-color: #7d6540; }
 .ls-map-fullscreen .leaflet-tile { image-rendering: pixelated; }
+
+/* OSRS-style zoom percentage between the + and - buttons. */
+.ls-map-zoom-level {
+    display: block; width: 30px; padding: 2px 0; text-align: center;
+    background: #fff; color: #333; border-bottom: 1px solid #ccc;
+    font: bold 10px/14px Verdana, Arial, sans-serif;
+}

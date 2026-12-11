@@ -8,7 +8,7 @@ const params = new URLSearchParams(window.location.search);
 const embed = params.get('embed') === '1';
 if (embed) document.body.classList.add('embed');
 const zoomMin = 4;
-const zoomMax = 9;
+const zoomMax = 11;
 const tileSize = 256;
 const numTiles = 256;
 const bounds = [
