@@ -12,7 +12,7 @@
     // LegacyScape 667 World Atlas is now published at /worldmap/.
     // Embed maps directly with Leaflet: no iframe, frame-src CSP or postMessage.
     var ATLAS_BASE = 'https://mrslayergod.github.io/worldmap/';
-    window.LegacyScapeWikiMapVersion = 'v11-667-osrs-zoom';
+    window.LegacyScapeWikiMapVersion = 'v12-667-osrs-fullscreen';
     // The wiki CSP allows both jsDelivr edges for scripts but only the
     // cdn.jsdelivr.net edge for images, so tiles stay on that one host and
     // retry there. GitHub Pages is blocked by the CSP and is not used.
@@ -288,8 +288,14 @@
         if (layer && (props.title || props.description)) layer.bindPopup(featurePopup(props, anchor));
         return layer;
     }
-    function closeFullscreen() {
+    var FULLSCREEN_HASH = '#mapFullscreen';
+    function closeFullscreen(fromHistory) {
         if (!fullscreenFrame || !fullscreenHolder) return;
+        if (fromHistory !== true && window.location.hash === FULLSCREEN_HASH) {
+            // Undo our history entry; the popstate handler then closes the map.
+            window.history.back();
+            return;
+        }
         var frame = fullscreenFrame;
         var holder = fullscreenHolder;
         var home = fullscreenHome;
@@ -325,7 +331,7 @@
     function openFullscreen(frame) {
         if (!frame) return;
         if (fullscreenFrame === frame) return;
-        if (fullscreenFrame) closeFullscreen();
+        if (fullscreenFrame) closeFullscreen(true);
         var map = mapInstances.get(frame);
         var target = frame.querySelector('.ls-osrs-map-placeholder');
         if (!map || !target) return;
@@ -360,7 +366,7 @@
         close.type = 'button';
         close.className = 'ls-map-fs-close';
         close.innerHTML = '<span aria-hidden="true">\u2715</span> Close';
-        close.addEventListener('click', closeFullscreen);
+        close.addEventListener('click', function () { closeFullscreen(); });
         actions.appendChild(close);
         head.appendChild(title);
         head.appendChild(coords);
@@ -369,6 +375,9 @@
         body.className = 'ls-map-fs-body';
         holder.appendChild(head);
         holder.appendChild(body);
+        if (window.location.hash !== FULLSCREEN_HASH && window.history.pushState) {
+            window.history.pushState({lsMapFullscreen: true}, '', FULLSCREEN_HASH);
+        }
         fullscreenReturnFocus = document.activeElement;
         fullscreenHome = {parent: target.parentNode, next: target.nextSibling, height: target.style.height};
         fullscreenFrame = frame;
@@ -386,7 +395,12 @@
         }
         close.focus();
         function resize() {
-            resizeKeepCentre(map);
+            if (map._lsFitBounds) {
+                map.invalidateSize({animate: false, pan: false});
+                map.fitBounds(map._lsFitBounds, {padding: [60, 60], maxZoom: 8, animate: false});
+            } else {
+                resizeKeepCentre(map);
+            }
         }
         window.requestAnimationFrame(function () {
             resize();
@@ -395,6 +409,9 @@
         // Animation frames are paused in background tabs; a timer still runs.
         window.setTimeout(resize, 50);
     }
+    window.addEventListener('popstate', function () {
+        if (fullscreenFrame && window.location.hash !== FULLSCREEN_HASH) closeFullscreen(true);
+    });
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape' || !fullscreenFrame) return;
         event.preventDefault();
@@ -443,10 +460,17 @@
                 options: { bounds: bounds }
             });
             var count = 0;
+            var pinBounds = L.latLngBounds([]);
             collection.features.slice(0, 400).forEach(function (feature) {
                 var layer = createFeature(feature, floor);
-                if (layer) {layer.addTo(map); count++;}
+                if (layer) {
+                    layer.addTo(map); count++;
+                    if (layer.getLatLng) pinBounds.extend(layer.getLatLng());
+                    else if (layer.getBounds) pinBounds.extend(layer.getBounds());
+                }
             });
+            // Two or more spawns: open zoomed out far enough to show them all.
+            if (count > 1 && pinBounds.isValid()) map._lsFitBounds = pinBounds;
             map.setView(gameCoords(x + 0.5, y + 0.5), zoom, {animate: false});
             tileLayer.addTo(map);
             addMapIcons(map, floor);
@@ -659,21 +683,15 @@
         button.className = 'ls-map-toggle';
         button.textContent = 'Show map';
         button.setAttribute('aria-label', 'Show map');
-        button.setAttribute('aria-expanded', 'false');
-        button.setAttribute('aria-controls', panel.id);
+        button.setAttribute('aria-haspopup', 'dialog');
         panel.hidden = true;
         frame.classList.add('ls-map-collapsible');
         frame.style.width = 'auto';
         frame.appendChild(button);
         frame.appendChild(panel);
         button.addEventListener('click', function () {
-            var open = panel.hidden;
-            panel.hidden = !open;
-            button.textContent = open ? 'Hide map' : 'Show map';
-            button.setAttribute('aria-label', open ? 'Hide map' : 'Show map');
-            button.setAttribute('aria-expanded', String(open));
-            if (!open) return;
-            // Match the OSRS wiki: "Show map" opens the full-screen map.
+            // Like the OSRS wiki: "Show map" goes straight to the full-screen map;
+            // closing it returns to the page with nothing left open.
             if (frame.getAttribute('data-ls-map-ready') !== '1') {
                 frame.setAttribute('data-ls-map-fs-pending', '1');
                 loadLegacyLeaflet([], [frame]);

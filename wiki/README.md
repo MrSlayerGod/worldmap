@@ -7,6 +7,10 @@ There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge nat
 
 ## v4 changes (December 2026)
 
+- "Show map" works like the OSRS wiki: it opens the full-screen map directly
+  (address gets #mapFullscreen, so Back closes it, as do Escape and Close) and
+  zooms out to fit every pin of that location. No inline map is left behind.
+
 - Zoom is capped like the OSRS map: at most 2x the native tiles (zoom 9). Map
   icons stay at their real sprite size at every zoom.
 - The "Loading map…" and "taking longer than usual / Retry" messages were removed
