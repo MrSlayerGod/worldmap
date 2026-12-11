@@ -12,19 +12,19 @@
     // LegacyScape 667 World Atlas is now published at /worldmap/.
     // Embed maps directly with Leaflet: no iframe, frame-src CSP or postMessage.
     var ATLAS_BASE = 'https://mrslayergod.github.io/worldmap/';
-    window.LegacyScapeWikiMapVersion = 'v13-667-osrs-zoom-800';
+    window.LegacyScapeWikiMapVersion = 'v14-667-osrs-colours';
     // The wiki CSP allows both jsDelivr edges for scripts but only the
     // cdn.jsdelivr.net edge for images, so tiles stay on that one host and
     // retry there. GitHub Pages is blocked by the CSP and is not used.
     var SUPPORT_BASES = [
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/js/',
-        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/js/'
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v5/js/',
+        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v5/js/'
     ];
     var TILE_BASES = [
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/tiles/legacy667/'
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v5/tiles/legacy667/'
     ];
     // Facility icon sprites, drawn as crisp markers over the icon-free tiles.
-    var ICON_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/resources/map-icons/';
+    var ICON_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v5/resources/map-icons/';
     // Like the OSRS map: 100% (zoom 8, native tiles) up to 800% (zoom 11).
     var MAX_ZOOM = 11;
     var supportLoading = false;
@@ -224,12 +224,14 @@
     }
     function iconColour(name) {
         var key = String(name || '').toLowerCase();
-        if (key.includes('green')) return '#54b98e';
-        if (key.includes('red')) return '#df6965';
-        if (key.includes('blue')) return '#6faade';
-        if (key.includes('yellow')) return '#edc768';
-        if (key.includes('purple')) return '#b18add';
-        return '#d4ac63';
+        // Exact fills of the OSRS wiki pins (maps.runescape.wiki pin_*.svg).
+        if (key.includes('green')) return '#6bc71f';
+        if (key.includes('blue')) return '#1978d2';
+        if (key.includes('yellow')) return '#ffc719';
+        if (key.includes('cyan')) return '#4ef3f3';
+        if (key.includes('grey') || key.includes('gray')) return '#a5a5a5';
+        if (key.includes('purple')) return '#9b4fe0';
+        return '#f54636'; // red, the OSRS default pin
     }
     function pinSvg(colour) {
         // Matches the OSRS wiki pin: white centre dot on a teardrop, 26x42 on screen.

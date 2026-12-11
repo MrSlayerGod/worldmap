@@ -110,3 +110,8 @@ h1, h2, .brand-text strong, .section-label, .overline, .panel-kicker, .tools-hea
 .atlas-loading-message, .atlas-loading-details, .atlas-loading-bottom { color: #c8b48a !important; }
 .ls-map-pin-icon { background: transparent; border: 0; }
 .ls-map-pin-icon svg { display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+
+/* Full-strength map colours: Leaflet's plus-lighter tile blending adds the
+   background onto every tile; draw tiles normally on black, like OSRS. */
+html body .leaflet-container img.leaflet-tile { mix-blend-mode: normal; }
+body #map, body .leaflet-container { background: #000; }

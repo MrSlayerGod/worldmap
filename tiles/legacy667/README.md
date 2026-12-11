@@ -14,5 +14,9 @@ instead of being stretched with the terrain. Regenerate the icon data with Void'
 MapIconExporter (`gradlew -I tools/map-icons.init.gradle :tools:exportMapIcons`)
 followed by `node scripts/build_map_icons.cjs`.
 
+Colours were deepened to match the OSRS wiki map with
+`python scripts/adjust_tile_colours.py tiles/legacy667` (brightness curve
+0.715 -> 0.9, colour x1.5; see the script). Run it once on every fresh export.
+
 The atlas manifest marks unexported tiles as transparent rather than failed
 downloads. Cache binaries and keys are excluded.

@@ -56,11 +56,11 @@
 }
 .ls-map-fs-close:hover { background: #6b5435; }
 .ls-map-fs-close:focus-visible, .ls-map-fs-atlas:focus-visible { outline: 2px solid #dfb760; outline-offset: 2px; }
-.ls-map-fs-body { position: relative; flex: 1 1 auto; min-height: 0; background: #101923; }
+.ls-map-fs-body { position: relative; flex: 1 1 auto; min-height: 0; background: #000; }
 .ls-map-fs-body .ls-osrs-map-placeholder {
     position: absolute; inset: 0; width: auto; height: 100% !important; min-height: 0;
 }
-.ls-map-fullscreen .leaflet-container { width: 100%; height: 100%; background: #101923; }
+.ls-map-fullscreen .leaflet-container { width: 100%; height: 100%; background: #000; }
 .ls-map-fs-link { display: flex !important; align-items: center; justify-content: center; color: #333; }
 .ls-map-fs-link svg { display: block; width: 15px; height: 15px; }
 .ls-map-fs-link.ls-map-fs-active { background: #f2e6cd; }
@@ -100,3 +100,10 @@ html.ls-map-fs-open, html.ls-map-fs-open body { overflow: hidden !important; }
     background: #fff; color: #333; border-bottom: 1px solid #ccc;
     font: bold 10px/14px Verdana, Arial, sans-serif;
 }
+
+/* Map colours like OSRS. Leaflet 1.9 draws tiles with mix-blend-mode: plus-lighter,
+   which adds the map background onto every tile and washes the colours out.
+   Draw tiles normally on black, as the OSRS wiki map does. */
+html body .leaflet-container img.leaflet-tile { mix-blend-mode: normal; }
+.mw-parser-output .ls-osrs-map-placeholder.leaflet-container,
+.ls-map-fullscreen .leaflet-container { background: #000; }

@@ -30,7 +30,7 @@ $(document).ready(function () {
     const wikiPinIcon = L.divIcon({
         className: 'ls-map-pin-icon',
         html: '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="42" viewBox="0 0 44 71" aria-hidden="true">'
-            + '<path d="M3.3 33a21.6 21.6 0 1 1 37.5 0L22 70.6z" fill="#df6965" stroke="#3b1410" stroke-width="2"/>'
+            + '<path d="M3.3 33a21.6 21.6 0 1 1 37.5 0L22 70.6z" fill="#f54636"/>'
             + '<circle cx="22" cy="22.1" r="8.9" fill="#fff"/></svg>',
         iconSize: [26, 42], iconAnchor: [13, 42], popupAnchor: [0, -36]
     });
@@ -84,7 +84,7 @@ $(document).ready(function () {
             getPlane: () => map.plane,
             baseUrls: [new URL('tiles/legacy667/', window.location.href).href,
                 'https://mrslayergod.github.io/worldmap/tiles/legacy667/',
-                'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v4/tiles/legacy667/'],
+                'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v5/tiles/legacy667/'],
             options: { bounds }
         });
         atlasLoader.watch(map.tile_layer);

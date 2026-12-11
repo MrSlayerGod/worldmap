@@ -5,6 +5,13 @@ The old final-667 export had map.icons=false. The corrected export is
 D:/void-634/images/final-667-with-icons. Icons are baked into the PNG tiles.
 There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge native tiles.
 
+## v5 changes (December 2026)
+
+- Map colours match the OSRS wiki map: tiles re-coloured by
+  scripts/adjust_tile_colours.py, tiles drawn without Leaflet's plus-lighter
+  blending on a black background, and pins use the OSRS pin colours.
+- Common.js loads from the `map-wiki-667-v5` tag.
+
 ## v4 changes (December 2026)
 
 - "Show map" works like the OSRS wiki: it opens the full-screen map directly
@@ -16,7 +23,7 @@ There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge nat
   their real sprite size at every zoom.
 - The "Loading map…" and "taking longer than usual / Retry" messages were removed
   from wiki maps; failed tiles are still retried automatically.
-- Common.js now loads from the `map-wiki-667-v4` tag.
+- Common.js now loads from the `map-wiki-667-v5` tag.
 
 ## v3 changes (December 2026)
 
@@ -27,8 +34,8 @@ There are 6,188 native tiles at zooms 4-8 and 504 labels; zooms 9-11 enlarge nat
 - Wiki maps stay centred on their pins when opened full screen or closed again
   (the old resize kept the top-left corner, which pushed pins off to the side).
   Pins and dots now sit on the centre of their game tile.
-- Common.js now loads from the `map-wiki-667-v4` tag. That tag must exist on
-  GitHub (push, then `git tag map-wiki-667-v4 && git push origin map-wiki-667-v4`)
+- Common.js now loads from the `map-wiki-667-v5` tag. That tag must exist on
+  GitHub (push, then `git tag map-wiki-667-v5 && git push origin map-wiki-667-v5`)
   before Common.js is replaced on the wiki, or maps will not load.
 - `Common-templates-2011.css`: 2011 styling for Template:Tabber (TabberNeue),
   Template:Synced switch (also stops every version flashing before the gadget runs),
