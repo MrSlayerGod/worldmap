@@ -12,19 +12,19 @@
     // LegacyScape 667 World Atlas is now published at /worldmap/.
     // Embed maps directly with Leaflet: no iframe, frame-src CSP or postMessage.
     var ATLAS_BASE = 'https://mrslayergod.github.io/worldmap/';
-    window.LegacyScapeWikiMapVersion = 'v15-667-osrs-icon-zoom';
+    window.LegacyScapeWikiMapVersion = 'v16-667-smooth-icons';
     // The wiki CSP allows both jsDelivr edges for scripts but only the
     // cdn.jsdelivr.net edge for images, so tiles stay on that one host and
     // retry there. GitHub Pages is blocked by the CSP and is not used.
     var SUPPORT_BASES = [
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v6/js/',
-        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v6/js/'
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v7/js/',
+        'https://fastly.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v7/js/'
     ];
     var TILE_BASES = [
-        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v6/tiles/legacy667/'
+        'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v7/tiles/legacy667/'
     ];
     // Facility icon sprites, drawn as crisp markers over the icon-free tiles.
-    var ICON_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v6/resources/map-icons/';
+    var ICON_BASE = 'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v7/resources/map-icons/';
     // Like the OSRS map: 100% (zoom 8, native tiles) up to 800% (zoom 11).
     var MAX_ZOOM = 11;
     var supportLoading = false;

@@ -84,7 +84,7 @@ $(document).ready(function () {
             getPlane: () => map.plane,
             baseUrls: [new URL('tiles/legacy667/', window.location.href).href,
                 'https://mrslayergod.github.io/worldmap/tiles/legacy667/',
-                'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v6/tiles/legacy667/'],
+                'https://cdn.jsdelivr.net/gh/MrSlayerGod/worldmap@map-wiki-667-v7/tiles/legacy667/'],
             options: { bounds }
         });
         atlasLoader.watch(map.tile_layer);
